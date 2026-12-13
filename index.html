@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moonlit Showdown</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2212%22 fill=%22%2374e3dd%22/></svg>" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="game-header">
+        <div>
+          <p class="eyebrow">Moonlit Kingdom</p>
+          <h1>Moonlit Showdown</h1>
+        </div>
+        <div class="fighter-stats">
+          <span class="fighter-stat player-one">P1 <strong id="p1-damage">0%</strong><span id="p1-stocks">♥ ♥ ♥</span></span>
+          <span class="fighter-stat player-two">P2 <strong id="p2-damage">0%</strong><span id="p2-stocks">♥ ♥ ♥</span></span>
+        </div>
+      </header>
+
+      <section class="canvas-wrap">
+        <canvas id="game" width="960" height="540" aria-label="Moonlit Showdown two-player fighting game"></canvas>
+        <div id="start-screen" class="overlay">
+          <div class="panel">
+            <p class="eyebrow">A two-player fantasy brawler</p>
+            <h2 id="overlay-title">Moonlit Showdown</h2>
+            <p id="overlay-copy">Knock your rival out of the arena. The more damage they take, the farther they fly!</p>
+            <button id="start-button" type="button">Start Match</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span><b>Player 1</b> <kbd>A</kbd><kbd>D</kbd> move <kbd>W</kbd> jump <kbd>F</kbd> attack</span>
+        <span><b>Player 2</b> <kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> jump <kbd>Enter</kbd> attack</span>
+        <span><kbd>R</kbd> Restart</span>
+      </footer>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
