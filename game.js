@@ -227,12 +227,27 @@ function drawFighter(fighter) {
   ctx.save();
 
   if (fighter.attack.timer >= 7 && fighter.attack.timer <= 14) {
-    ctx.fillStyle = fighter.color;
-    ctx.globalAlpha = 0.45;
+    const swingProgress = (14 - fighter.attack.timer) / 7;
+    ctx.save();
+    ctx.translate(centerX, fighter.y + 25);
+    ctx.scale(fighter.facing, 1);
+    ctx.rotate(-0.45 + swingProgress * 0.9);
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.ellipse(centerX + fighter.facing * 38, fighter.y + 25, 30, 20, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(5, 14);
+    ctx.quadraticCurveTo(22, -24, 49, -13);
+    ctx.strokeStyle = fighter.color;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 12;
+    ctx.stroke();
     ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.moveTo(5, 14);
+    ctx.quadraticCurveTo(22, -24, 49, -13);
+    ctx.strokeStyle = "#fff4d0";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
   }
 
   ctx.fillStyle = fighter.color;
