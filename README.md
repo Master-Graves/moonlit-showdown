@@ -9,7 +9,7 @@ Open the game: https://master-graves.github.io/moonlit-showdown/
 | Action | Player 1 | Player 2 |
 | --- | --- | --- |
 | Move | A / D | Left / Right |
-| Jump | W | Up |
+| Jump | W (hold for higher jump) | Up (hold for higher jump) |
 | Attack | F | Enter |
 | Restart | R | R |
 
