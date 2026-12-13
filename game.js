@@ -92,7 +92,7 @@ function moveFighter(fighter) {
       fighter.facing = 1;
     }
     if (keys.has(fighter.jump) && !previousKeys.has(fighter.jump) && fighter.grounded) {
-      fighter.vy = -13.5;
+      fighter.vy = -16.5;
       fighter.grounded = false;
     }
     if (keys.has(fighter.attackKey) && !previousKeys.has(fighter.attackKey) &&
