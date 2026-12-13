@@ -16,13 +16,13 @@ const platforms = [
 const fighters = [
   {
     name: "P1", x: 250, y: 410, w: 34, h: 48, color: "#e99b5b",
-    facing: 1, left: "KeyA", right: "KeyD", jump: "KeyW", attackKey: "KeyF",
+    facing: 1, left: "KeyA", right: "KeyS", jump: "KeyW", attackKey: "KeyD",
     damage: 0, stocks: 3, vx: 0, vy: 0, grounded: false, stun: 0, invulnerable: 0,
     jumpsUsed: 0, attack: { timer: 0, cooldown: 0, hit: new Set() }
   },
   {
     name: "P2", x: 676, y: 410, w: 34, h: 48, color: "#61c5d5",
-    facing: -1, left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", attackKey: "Enter",
+    facing: -1, left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", attackKey: "ArrowDown",
     damage: 0, stocks: 3, vx: 0, vy: 0, grounded: false, stun: 0, invulnerable: 0,
     jumpsUsed: 0, attack: { timer: 0, cooldown: 0, hit: new Set() }
   }
@@ -290,7 +290,7 @@ function loop() {
 }
 
 window.addEventListener("keydown", (event) => {
-  if (["ArrowLeft", "ArrowRight", "ArrowUp", "Enter"].includes(event.code)) event.preventDefault();
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.code)) event.preventDefault();
   keys.add(event.code);
   if (event.code === "KeyR") startMatch();
 });
