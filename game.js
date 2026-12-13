@@ -170,7 +170,6 @@ function loseStock(fighter, index) {
 function update() {
   if (!playing) return;
   fighters.forEach(moveFighter);
-  resolveFighterContact();
   tryHit(fighters[0], fighters[1]);
   tryHit(fighters[1], fighters[0]);
 
@@ -181,18 +180,6 @@ function update() {
   });
   previousKeys = new Set(keys);
   if (announcementTimer > 0) announcementTimer -= 1;
-}
-
-function resolveFighterContact() {
-  const [first, second] = fighters;
-  if (!overlap(first, second)) return;
-  const firstCenter = first.x + first.w / 2;
-  const secondCenter = second.x + second.w / 2;
-  const midpoint = (firstCenter + secondCenter) / 2;
-  first.x = midpoint - first.w;
-  second.x = midpoint;
-  first.facing = 1;
-  second.facing = -1;
 }
 
 function drawBackground() {
