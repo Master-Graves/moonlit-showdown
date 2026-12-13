@@ -5,9 +5,7 @@ const startButton = document.getElementById("start-button");
 const keys = new Set();
 
 const floorY = 488;
-const jumpSpeed = 16.5;
-const maxJumpHoldFrames = 18;
-const jumpHoldAcceleration = 0.201;
+const jumpSpeed = 12.5;
 const platforms = [
   { x: 0, y: floorY, w: 960, h: 52 },
   { x: 125, y: 365, w: 225, h: 18 },
@@ -20,13 +18,13 @@ const fighters = [
     name: "P1", x: 250, y: 410, w: 34, h: 48, color: "#e99b5b",
     facing: 1, left: "KeyA", right: "KeyD", jump: "KeyW", attackKey: "KeyF",
     damage: 0, stocks: 3, vx: 0, vy: 0, grounded: false, stun: 0, invulnerable: 0,
-    jumpHoldFrames: 0, attack: { timer: 0, cooldown: 0, hit: new Set() }
+    jumpsUsed: 0, attack: { timer: 0, cooldown: 0, hit: new Set() }
   },
   {
     name: "P2", x: 676, y: 410, w: 34, h: 48, color: "#61c5d5",
     facing: -1, left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", attackKey: "Enter",
     damage: 0, stocks: 3, vx: 0, vy: 0, grounded: false, stun: 0, invulnerable: 0,
-    jumpHoldFrames: 0, attack: { timer: 0, cooldown: 0, hit: new Set() }
+    jumpsUsed: 0, attack: { timer: 0, cooldown: 0, hit: new Set() }
   }
 ];
 
@@ -55,7 +53,7 @@ function resetFighter(fighter, index) {
   fighter.y = 410;
   fighter.vx = 0;
   fighter.vy = 0;
-  fighter.jumpHoldFrames = 0;
+  fighter.jumpsUsed = 0;
   fighter.damage = 0;
   fighter.stun = 0;
   fighter.invulnerable = 100;
@@ -95,9 +93,10 @@ function moveFighter(fighter) {
       fighter.vx += fighter.grounded ? 0.72 : 0.42;
       fighter.facing = 1;
     }
-    if (keys.has(fighter.jump) && !previousKeys.has(fighter.jump) && fighter.grounded) {
+    if (keys.has(fighter.jump) && !previousKeys.has(fighter.jump) &&
+        (fighter.grounded || fighter.jumpsUsed < 2)) {
       fighter.vy = -jumpSpeed;
-      fighter.jumpHoldFrames = 0;
+      fighter.jumpsUsed = fighter.grounded ? 1 : fighter.jumpsUsed + 1;
       fighter.grounded = false;
     }
     if (keys.has(fighter.attackKey) && !previousKeys.has(fighter.attackKey) &&
@@ -111,10 +110,6 @@ function moveFighter(fighter) {
   fighter.vx *= fighter.grounded ? 0.78 : 0.97;
   fighter.vx = Math.max(-7, Math.min(7, fighter.vx));
   fighter.vy = Math.min(fighter.vy + 0.55, 13);
-  if (fighter.vy < 0 && keys.has(fighter.jump) && fighter.jumpHoldFrames < maxJumpHoldFrames) {
-    fighter.vy -= jumpHoldAcceleration;
-    fighter.jumpHoldFrames += 1;
-  }
 
   const oldBottom = fighter.y + fighter.h;
   fighter.x += fighter.vx;
@@ -125,6 +120,7 @@ function moveFighter(fighter) {
       fighter.y = platform.y - fighter.h;
       fighter.vy = 0;
       fighter.grounded = true;
+      fighter.jumpsUsed = 0;
     }
   }
 
