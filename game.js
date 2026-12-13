@@ -16,7 +16,7 @@ const platforms = [
 const fighters = [
   {
     name: "P1", x: 250, y: 410, w: 34, h: 48, color: "#e99b5b",
-    facing: 1, left: "KeyA", right: "KeyS", jump: "KeyW", attackKey: "KeyD",
+    facing: 1, left: "KeyA", right: "KeyD", jump: "KeyW", attackKey: "KeyS",
     damage: 0, stocks: 3, vx: 0, vy: 0, grounded: false, stun: 0, invulnerable: 0,
     jumpsUsed: 0, attack: { timer: 0, cooldown: 0, hit: new Set() }
   },

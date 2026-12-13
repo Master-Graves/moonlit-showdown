@@ -10,7 +10,7 @@ Open the game: https://master-graves.github.io/moonlit-showdown/
 | --- | --- | --- |
 | Move | A / S | Left / Right |
 | Jump, then double jump in midair | W (tap again) | Up (tap again) |
-| Attack | D | Down |
+| Attack | S | Down |
 | Restart | R | R |
 
 Knock your rival out of the arena. Higher damage increases launch distance; each player has three stocks.
