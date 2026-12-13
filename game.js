@@ -109,14 +109,6 @@ function moveFighter(fighter) {
 
   const oldBottom = fighter.y + fighter.h;
   fighter.x += fighter.vx;
-  for (const platform of platforms) {
-    if (overlap(fighter, platform)) {
-      if (fighter.vx > 0) fighter.x = platform.x - fighter.w;
-      else if (fighter.vx < 0) fighter.x = platform.x + platform.w;
-      fighter.vx = 0;
-    }
-  }
-
   fighter.y += fighter.vy;
   fighter.grounded = false;
   for (const platform of platforms) {
