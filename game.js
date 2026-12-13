@@ -17,14 +17,20 @@ const fighters = [
   {
     name: "P1", x: 250, y: 410, w: 34, h: 48, color: "#e99b5b",
     facing: 1, left: "KeyA", right: "KeyD", jump: "KeyW", attackKey: "KeyS",
+    heavyAttackKey: "KeyF",
     damage: 0, stocks: 3, vx: 0, vy: 0, grounded: false, stun: 0, invulnerable: 0,
-    jumpsUsed: 0, attack: { timer: 0, cooldown: 0, hit: new Set() }
+    jumpsUsed: 0,
+    attack: { timer: 0, cooldown: 0, hit: new Set() },
+    heavyAttack: { timer: 0, cooldown: 0, hit: new Set() }
   },
   {
     name: "P2", x: 676, y: 410, w: 34, h: 48, color: "#61c5d5",
     facing: -1, left: "ArrowLeft", right: "ArrowRight", jump: "ArrowUp", attackKey: "ArrowDown",
+    heavyAttackKeys: ["ShiftLeft", "ShiftRight"],
     damage: 0, stocks: 3, vx: 0, vy: 0, grounded: false, stun: 0, invulnerable: 0,
-    jumpsUsed: 0, attack: { timer: 0, cooldown: 0, hit: new Set() }
+    jumpsUsed: 0,
+    attack: { timer: 0, cooldown: 0, hit: new Set() },
+    heavyAttack: { timer: 0, cooldown: 0, hit: new Set() }
   }
 ];
 
@@ -48,6 +54,10 @@ function showAnnouncement(text, frames = 100) {
   announcementTimer = frames;
 }
 
+function anyNewlyPressed(codes) {
+  return codes.some((code) => keys.has(code) && !previousKeys.has(code));
+}
+
 function resetFighter(fighter, index) {
   fighter.x = index === 0 ? 250 : 676;
   fighter.y = 410;
@@ -60,6 +70,9 @@ function resetFighter(fighter, index) {
   fighter.attack.timer = 0;
   fighter.attack.cooldown = 0;
   fighter.attack.hit.clear();
+  fighter.heavyAttack.timer = 0;
+  fighter.heavyAttack.cooldown = 0;
+  fighter.heavyAttack.hit.clear();
 }
 
 function startMatch() {
@@ -83,6 +96,8 @@ function moveFighter(fighter) {
   if (fighter.invulnerable > 0) fighter.invulnerable -= 1;
   if (fighter.attack.cooldown > 0) fighter.attack.cooldown -= 1;
   if (fighter.attack.timer > 0) fighter.attack.timer -= 1;
+  if (fighter.heavyAttack.cooldown > 0) fighter.heavyAttack.cooldown -= 1;
+  if (fighter.heavyAttack.timer > 0) fighter.heavyAttack.timer -= 1;
 
   if (fighter.stun === 0) {
     if (keys.has(fighter.left)) {
@@ -104,6 +119,12 @@ function moveFighter(fighter) {
       fighter.attack.timer = 18;
       fighter.attack.cooldown = 38;
       fighter.attack.hit.clear();
+    }
+    const heavyAttackKeys = fighter.heavyAttackKeys || [fighter.heavyAttackKey];
+    if (anyNewlyPressed(heavyAttackKeys) && fighter.heavyAttack.cooldown === 0) {
+      fighter.heavyAttack.timer = 30;
+      fighter.heavyAttack.cooldown = 75;
+      fighter.heavyAttack.hit.clear();
     }
   }
 
@@ -128,26 +149,34 @@ function moveFighter(fighter) {
 }
 
 function tryHit(attacker, defender) {
-  if (attacker.attack.timer < 7 || attacker.attack.timer > 14 ||
-      attacker.attack.hit.has(defender) || defender.invulnerable > 0) return;
+  tryAttackHit(attacker, defender, attacker.attack, {
+    activeStart: 7, activeEnd: 14, width: 52, height: 30, damage: 9, baseForce: 4.3, stun: 15
+  });
+  tryAttackHit(attacker, defender, attacker.heavyAttack, {
+    activeStart: 16, activeEnd: 22, width: 68, height: 42, damage: 18, baseForce: 5.8, stun: 22
+  });
+}
 
+function tryAttackHit(attacker, defender, attack, config) {
+  if (attack.timer < config.activeStart || attack.timer > config.activeEnd ||
+      attack.hit.has(defender) || defender.invulnerable > 0) return;
   const hitbox = {
-    x: attacker.facing > 0 ? attacker.x + attacker.w : attacker.x - 52,
-    y: attacker.y + 9,
-    w: 52,
-    h: 30
+    x: attacker.facing > 0 ? attacker.x + attacker.w : attacker.x - config.width,
+    y: attacker.y + (attacker.h - config.height) / 2,
+    w: config.width,
+    h: config.height
   };
   if (!overlap(hitbox, defender)) return;
 
-  attacker.attack.hit.add(defender);
+  attack.hit.add(defender);
   const direction = defender.x + defender.w / 2 >= attacker.x + attacker.w / 2 ? 1 : -1;
-  defender.damage += 9;
-  const force = 4.3 + defender.damage * 0.105;
+  defender.damage += config.damage;
+  const force = config.baseForce + defender.damage * 0.105;
   defender.vx = direction * force;
   defender.vy = -Math.min(11, 4.5 + defender.damage * 0.035);
-  defender.stun = 15;
+  defender.stun = config.stun;
   defender.grounded = false;
-  showAnnouncement(`${attacker.name} lands a hit!`, 36);
+  showAnnouncement(`${attacker.name} lands a ${attack === attacker.heavyAttack ? "heavy hit" : "hit"}!`, 36);
   updateHud();
 }
 
@@ -226,26 +255,31 @@ function drawFighter(fighter) {
   const centerX = fighter.x + fighter.w / 2;
   ctx.save();
 
-  if (fighter.attack.timer >= 7 && fighter.attack.timer <= 14) {
-    const swingProgress = (14 - fighter.attack.timer) / 7;
+  const slash = fighter.heavyAttack.timer >= 16
+    ? { state: fighter.heavyAttack, start: 16, end: 22, width: 68, curve: -34, color: "#fff0a0", glow: 18 }
+    : fighter.attack.timer >= 7 && fighter.attack.timer <= 14
+      ? { state: fighter.attack, start: 7, end: 14, width: 49, curve: -24, color: "#fff4d0", glow: 12 }
+      : null;
+  if (slash && slash.state.timer <= slash.end) {
+    const swingProgress = (slash.end - slash.state.timer) / (slash.end - slash.start);
     ctx.save();
     ctx.translate(centerX, fighter.y + 25);
     ctx.scale(fighter.facing, 1);
     ctx.rotate(-0.45 + swingProgress * 0.9);
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(5, 14);
-    ctx.quadraticCurveTo(22, -24, 49, -13);
-    ctx.strokeStyle = fighter.color;
+    ctx.moveTo(4, 17);
+    ctx.quadraticCurveTo(slash.width * 0.45, slash.curve, slash.width, -10);
+    ctx.strokeStyle = slash.color;
     ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 12;
+    ctx.lineWidth = slash.glow;
     ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.beginPath();
-    ctx.moveTo(5, 14);
-    ctx.quadraticCurveTo(22, -24, 49, -13);
-    ctx.strokeStyle = "#fff4d0";
-    ctx.lineWidth = 3;
+    ctx.moveTo(4, 17);
+    ctx.quadraticCurveTo(slash.width * 0.45, slash.curve, slash.width, -10);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = slash.state === fighter.heavyAttack ? 5 : 3;
     ctx.stroke();
     ctx.restore();
   }
