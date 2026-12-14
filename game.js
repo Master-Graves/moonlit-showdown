@@ -27,7 +27,8 @@ const fighters = [
     damage: 0, stocks: 3, vx: 0, vy: 0, grounded: false, stun: 0, invulnerable: 0,
     jumpsUsed: 0,
     attack: { timer: 0, cooldown: 0, hit: new Set() },
-    heavyAttack: { timer: 0, cooldown: 0, hit: new Set() }
+    heavyAttack: { timer: 0, cooldown: 0, hit: new Set() },
+    heavyOrb: null
   },
   {
     name: "P2", x: 676, y: 410, w: 34, h: 48, color: "#61c5d5",
@@ -36,7 +37,8 @@ const fighters = [
     damage: 0, stocks: 3, vx: 0, vy: 0, grounded: false, stun: 0, invulnerable: 0,
     jumpsUsed: 0,
     attack: { timer: 0, cooldown: 0, hit: new Set() },
-    heavyAttack: { timer: 0, cooldown: 0, hit: new Set() }
+    heavyAttack: { timer: 0, cooldown: 0, hit: new Set() },
+    heavyOrb: null
   }
 ];
 
@@ -79,6 +81,7 @@ function resetFighter(fighter, index) {
   fighter.heavyAttack.timer = 0;
   fighter.heavyAttack.cooldown = 0;
   fighter.heavyAttack.hit.clear();
+  fighter.heavyOrb = null;
 }
 
 function startMatch() {
@@ -115,6 +118,16 @@ function moveFighter(fighter) {
   if (fighter.attack.timer > 0) fighter.attack.timer -= 1;
   if (fighter.heavyAttack.cooldown > 0) fighter.heavyAttack.cooldown -= 1;
   if (fighter.heavyAttack.timer > 0) fighter.heavyAttack.timer -= 1;
+  if (fighter.heavyAttack.timer === 22 && !fighter.heavyOrb) {
+    fighter.heavyOrb = {
+      x: fighter.x + fighter.w / 2 + fighter.facing * 24,
+      y: fighter.y + fighter.h * 0.53,
+      vx: fighter.facing * 5,
+      radius: 9,
+      distance: 0,
+      maxDistance: 96
+    };
+  }
 
   if (fighter.stun === 0) {
     if (keys.has(fighter.left)) {
@@ -169,9 +182,6 @@ function tryHit(attacker, defender) {
   tryAttackHit(attacker, defender, attacker.attack, {
     activeStart: 7, activeEnd: 14, width: 52, height: 30, damage: 9, baseForce: 4.3, stun: 15
   });
-  tryAttackHit(attacker, defender, attacker.heavyAttack, {
-    activeStart: 16, activeEnd: 22, width: 68, height: 42, damage: 18, baseForce: 5.8, stun: 22
-  });
 }
 
 function tryAttackHit(attacker, defender, attack, config) {
@@ -185,6 +195,10 @@ function tryAttackHit(attacker, defender, attack, config) {
   };
   if (!overlap(hitbox, defender)) return;
 
+  applyAttackHit(attacker, defender, attack, config);
+}
+
+function applyAttackHit(attacker, defender, attack, config) {
   attack.hit.add(defender);
   const direction = defender.x + defender.w / 2 >= attacker.x + attacker.w / 2 ? 1 : -1;
   defender.damage += config.damage;
@@ -195,6 +209,30 @@ function tryAttackHit(attacker, defender, attack, config) {
   defender.grounded = false;
   showAnnouncement(`${attacker.name} lands a ${attack === attacker.heavyAttack ? "heavy hit" : "hit"}!`, 36);
   updateHud();
+}
+
+function updateHeavyOrb(attacker, defender) {
+  const orb = attacker.heavyOrb;
+  if (!orb) return;
+
+  orb.x += orb.vx;
+  orb.distance += Math.abs(orb.vx);
+  const orbBounds = {
+    x: orb.x - orb.radius,
+    y: orb.y - orb.radius,
+    w: orb.radius * 2,
+    h: orb.radius * 2
+  };
+
+  if (defender.invulnerable === 0 && overlap(orbBounds, defender)) {
+    applyAttackHit(attacker, defender, attacker.heavyAttack, {
+      damage: 18, baseForce: 5.8, stun: 22
+    });
+    attacker.heavyOrb = null;
+  } else if (orb.distance >= orb.maxDistance ||
+      orb.x < -orb.radius || orb.x > canvas.width + orb.radius) {
+    attacker.heavyOrb = null;
+  }
 }
 
 function loseStock(fighter, index) {
@@ -216,6 +254,8 @@ function loseStock(fighter, index) {
 function update() {
   if (!playing) return;
   fighters.forEach(moveFighter);
+  updateHeavyOrb(fighters[0], fighters[1]);
+  updateHeavyOrb(fighters[1], fighters[0]);
   tryHit(fighters[0], fighters[1]);
   tryHit(fighters[1], fighters[0]);
 
@@ -272,28 +312,6 @@ function drawFighter(fighter) {
   const centerX = fighter.x + fighter.w / 2;
   ctx.save();
 
-  if (fighter.heavyAttack.timer >= 16 && fighter.heavyAttack.timer <= 29) {
-    const progress = (30 - fighter.heavyAttack.timer) / 14;
-    const centerY = fighter.y + fighter.h * 0.53;
-    const centerShockX = centerX + fighter.facing * 22;
-    ctx.save();
-    ctx.translate(centerShockX, centerY);
-    ctx.scale(fighter.facing, 1);
-    ctx.globalAlpha = 0.48 * (1 - progress) + 0.12;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 18 + progress * 50, 12 + progress * 34, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = fighter.color;
-    ctx.lineWidth = 12 - progress * 6;
-    ctx.stroke();
-    ctx.globalAlpha = 0.8 * (1 - progress) + 0.2;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 18 + progress * 50, 12 + progress * 34, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = "#fff4d0";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.restore();
-  }
-
   const slash = fighter.attack.timer >= 7 && fighter.attack.timer <= 14
     ? { state: fighter.attack, start: 7, end: 14, width: 49, curve: -24, glow: 12 }
     : null;
@@ -337,6 +355,30 @@ function drawFighter(fighter) {
   ctx.restore();
 }
 
+function drawHeavyOrb(fighter) {
+  const orb = fighter.heavyOrb;
+  if (!orb) return;
+
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath();
+  ctx.ellipse(orb.x - Math.sign(orb.vx) * 7, orb.y, orb.radius * 1.8, orb.radius * 0.65, 0, 0, Math.PI * 2);
+  ctx.fillStyle = fighter.color;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  const glow = ctx.createRadialGradient(orb.x, orb.y, 1, orb.x, orb.y, orb.radius * 1.8);
+  glow.addColorStop(0, "#ffffff");
+  glow.addColorStop(0.5, "#ffffff");
+  glow.addColorStop(0.78, fighter.color);
+  glow.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(orb.x, orb.y, orb.radius * 1.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawAnnouncement() {
   if (announcementTimer <= 0) return;
   ctx.save();
@@ -353,6 +395,7 @@ function draw() {
   drawBackground();
   drawPlatforms();
   fighters.forEach(drawFighter);
+  fighters.forEach(drawHeavyOrb);
   drawAnnouncement();
 }
 
