@@ -272,11 +272,31 @@ function drawFighter(fighter) {
   const centerX = fighter.x + fighter.w / 2;
   ctx.save();
 
-  const slash = fighter.heavyAttack.timer >= 16
-    ? { state: fighter.heavyAttack, start: 16, end: 22, width: 68, curve: -34, color: "#fff0a0", glow: 18 }
-    : fighter.attack.timer >= 7 && fighter.attack.timer <= 14
-      ? { state: fighter.attack, start: 7, end: 14, width: 49, curve: -24, color: "#fff4d0", glow: 12 }
-      : null;
+  if (fighter.heavyAttack.timer >= 16 && fighter.heavyAttack.timer <= 29) {
+    const progress = (30 - fighter.heavyAttack.timer) / 14;
+    const centerY = fighter.y + fighter.h * 0.53;
+    const centerShockX = centerX + fighter.facing * 22;
+    ctx.save();
+    ctx.translate(centerShockX, centerY);
+    ctx.scale(fighter.facing, 1);
+    ctx.globalAlpha = 0.48 * (1 - progress) + 0.12;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 18 + progress * 50, 12 + progress * 34, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = fighter.color;
+    ctx.lineWidth = 12 - progress * 6;
+    ctx.stroke();
+    ctx.globalAlpha = 0.8 * (1 - progress) + 0.2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 18 + progress * 50, 12 + progress * 34, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = "#fff4d0";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const slash = fighter.attack.timer >= 7 && fighter.attack.timer <= 14
+    ? { state: fighter.attack, start: 7, end: 14, width: 49, curve: -24, glow: 12 }
+    : null;
   if (slash && slash.state.timer <= slash.end) {
     const swingProgress = (slash.end - slash.state.timer) / (slash.end - slash.start);
     ctx.save();
@@ -287,7 +307,7 @@ function drawFighter(fighter) {
     ctx.beginPath();
     ctx.moveTo(4, 17);
     ctx.quadraticCurveTo(slash.width * 0.45, slash.curve, slash.width, -10);
-    ctx.strokeStyle = slash.color;
+    ctx.strokeStyle = fighter.color;
     ctx.globalAlpha = 0.55;
     ctx.lineWidth = slash.glow;
     ctx.stroke();
@@ -295,8 +315,8 @@ function drawFighter(fighter) {
     ctx.beginPath();
     ctx.moveTo(4, 17);
     ctx.quadraticCurveTo(slash.width * 0.45, slash.curve, slash.width, -10);
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = slash.state === fighter.heavyAttack ? 5 : 3;
+    ctx.strokeStyle = "#fff4d0";
+    ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
   }
