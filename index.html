@@ -8,7 +8,42 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <main class="game-shell">
+    <main id="home-page" class="home-page">
+      <canvas id="rain" class="rain-canvas" aria-hidden="true"></canvas>
+      <div class="home-shade" aria-hidden="true"></div>
+      <header class="home-nav">
+        <a class="wordmark" href="#" aria-label="Moonlit Showdown home">
+          <span class="wordmark-icon">✦</span>
+          <span>MOONLIT <b>KINGDOM</b></span>
+        </a>
+        <span class="nav-caption">A LOCAL TWO-PLAYER FIGHTER</span>
+      </header>
+
+      <section class="home-hero">
+        <p class="eyebrow"><span class="live-dot"></span> THE ARENA IS WAITING</p>
+        <h1>Moonlit<br /><span>Showdown</span></h1>
+        <p class="hero-copy">Two rivals. One moonlit arena.<br />Fight for the last stock.</p>
+        <button id="battle-button" class="battle-button" type="button">
+          <span>Battle</span><span class="button-arrow" aria-hidden="true">→</span>
+        </button>
+        <p class="hero-footnote">LOCAL VERSUS <span>·</span> 2 PLAYERS <span>·</span> 3 STOCKS EACH</p>
+      </section>
+
+      <footer class="home-controls">
+        <div class="control-player">
+          <span class="control-label player-one">PLAYER ONE</span>
+          <span><kbd>A</kbd><kbd>D</kbd> move <kbd>W</kbd> jump <kbd>S</kbd> attack <kbd>F</kbd> heavy</span>
+        </div>
+        <div class="control-divider"></div>
+        <div class="control-player">
+          <span class="control-label player-two">PLAYER TWO</span>
+          <span><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> jump <kbd>↓</kbd> attack <kbd>Shift</kbd> heavy</span>
+        </div>
+      </footer>
+      <span class="home-version">MOONLIT SHOWDOWN <span>©</span> LOCAL PLAY</span>
+    </main>
+
+    <main id="game-page" class="game-shell hidden">
       <header class="game-header">
         <div>
           <p class="eyebrow">Moonlit Kingdom</p>
@@ -22,13 +57,14 @@
 
       <section class="canvas-wrap">
         <canvas id="game" width="960" height="540" aria-label="Moonlit Showdown two-player fighting game"></canvas>
-        <div id="start-screen" class="overlay">
+        <div id="result-screen" class="overlay hidden">
           <div class="panel">
-            <p class="eyebrow">Moonlit Kingdom · Local versus</p>
             <h2 id="overlay-title">Moonlit Showdown</h2>
-            <p id="overlay-copy">Two fighters enter the arena. Knock your rival off the platforms and claim all three stocks.</p>
-            <button id="start-button" type="button">Battle</button>
-            <p class="match-hint">Two players · One keyboard · No mercy</p>
+            <p id="overlay-copy">The arena belongs to the last fighter standing.</p>
+            <div class="result-actions">
+              <button id="rematch-button" type="button">Rematch</button>
+              <button id="home-button" class="secondary-button" type="button">Home</button>
+            </div>
           </div>
         </div>
       </section>

@@ -1,8 +1,14 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
-const overlay = document.getElementById("start-screen");
-const startButton = document.getElementById("start-button");
+const homePage = document.getElementById("home-page");
+const gamePage = document.getElementById("game-page");
+const resultScreen = document.getElementById("result-screen");
 const keys = new Set();
+const rainCanvas = document.getElementById("rain");
+const rainContext = rainCanvas.getContext("2d");
+let rainDrops = [];
+let rainWidth = 0;
+let rainHeight = 0;
 
 const floorY = 488;
 const jumpSpeed = 12.5;
@@ -79,11 +85,22 @@ function startMatch() {
   fighters.forEach(resetFighter);
   fighters.forEach((fighter) => fighter.stocks = 3);
   matchWinner = "";
+  keys.clear();
   previousKeys.clear();
   updateHud();
   showAnnouncement("FIGHT!", 75);
   playing = true;
-  overlay.classList.add("hidden");
+  homePage.classList.add("hidden");
+  gamePage.classList.remove("hidden");
+  resultScreen.classList.add("hidden");
+}
+
+function showHome() {
+  playing = false;
+  keys.clear();
+  previousKeys.clear();
+  gamePage.classList.add("hidden");
+  homePage.classList.remove("hidden");
 }
 
 function overlap(a, b) {
@@ -189,7 +206,7 @@ function loseStock(fighter, index) {
     document.getElementById("overlay-title").textContent = `${matchWinner} wins!`;
     document.getElementById("overlay-copy").textContent = "The arena belongs to the last fighter standing. Rematch?";
     startButton.textContent = "Rematch";
-    overlay.classList.remove("hidden");
+    resultScreen.classList.remove("hidden");
     return;
   }
   resetFighter(fighter, index);
@@ -325,13 +342,60 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
+function resizeRain() {
+  const scale = window.devicePixelRatio || 1;
+  rainWidth = window.innerWidth;
+  rainHeight = window.innerHeight;
+  rainCanvas.width = Math.round(rainWidth * scale);
+  rainCanvas.height = Math.round(rainHeight * scale);
+  rainContext.setTransform(scale, 0, 0, scale, 0, 0);
+  rainDrops = Array.from({ length: Math.round(rainWidth * 0.16) }, () => ({
+    x: Math.random() * rainWidth,
+    y: Math.random() * rainHeight,
+    length: 10 + Math.random() * 22,
+    speed: 320 + Math.random() * 420,
+    opacity: 0.12 + Math.random() * 0.32,
+    width: 0.5 + Math.random() * 0.8
+  }));
+}
+
+let previousRainTime = 0;
+function animateRain(time) {
+  const delta = Math.min((time - previousRainTime) / 1000 || 0, 0.04);
+  previousRainTime = time;
+  rainContext.clearRect(0, 0, rainWidth, rainHeight);
+  rainContext.lineCap = "round";
+
+  for (const drop of rainDrops) {
+    drop.y += drop.speed * delta;
+    drop.x -= drop.speed * delta * 0.12;
+    if (drop.y - drop.length > rainHeight || drop.x < -30) {
+      drop.x = Math.random() * (rainWidth + 80);
+      drop.y = -drop.length - Math.random() * rainHeight * 0.2;
+    }
+
+    rainContext.beginPath();
+    rainContext.moveTo(drop.x, drop.y);
+    rainContext.lineTo(drop.x - drop.length * 0.12, drop.y + drop.length);
+    rainContext.strokeStyle = `rgba(183, 205, 239, ${drop.opacity})`;
+    rainContext.lineWidth = drop.width;
+    rainContext.stroke();
+  }
+  requestAnimationFrame(animateRain);
+}
+
 window.addEventListener("keydown", (event) => {
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.code)) event.preventDefault();
   keys.add(event.code);
-  if (event.code === "KeyR") startMatch();
+  if (event.code === "KeyR" && playing) startMatch();
 });
 window.addEventListener("keyup", (event) => keys.delete(event.code));
-startButton.addEventListener("click", startMatch);
+window.addEventListener("resize", resizeRain);
+document.getElementById("battle-button").addEventListener("click", startMatch);
+document.getElementById("rematch-button").addEventListener("click", startMatch);
+document.getElementById("home-button").addEventListener("click", showHome);
 
+resizeRain();
+requestAnimationFrame(animateRain);
 updateHud();
 loop();
